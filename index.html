@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Controle Micro:bit Bluetooth</title>
+</head>
+<body>
+<h2>Controle Micro:bit</h2>
+
+<button onclick="enviar('up')">UP</button>
+<button onclick="enviar('down')">DOWN</button>
+<button onclick="enviar('left')">LEFT</button>
+<button onclick="enviar('right')">RIGHT</button>
+<button onclick="enviar('stop')">STOP</button>
+<br><br>
+<button onclick="conectar()">Conectar à micro:bit</button>
+
+<script>
+let device, server, uartService, uartTX;
+
+async function conectar() {
+    try {
+        device = await navigator.bluetooth.requestDevice({
+            filters: [{ namePrefix: "BBC micro:bit" }],
+            optionalServices: [ "6e400001-b5a3-f393-e0a9-e50e24dcca9e" ]
+        });
+
+        server = await device.gatt.connect();
+        uartService = await server.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+        uartTX = await uartService.getCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e"); 
+        alert("Conectado!");
+    } catch(e) {
+        alert("Erro: " + e);
+    }
+}
+
+async function enviar(msg) {
+    if (!uartTX) return alert("Conecte primeiro");
+    await uartTX.writeValue(new TextEncoder().encode(msg + "\n"));
+}
+</script>
+</body>
+</html>
